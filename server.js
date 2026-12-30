@@ -1,3 +1,4 @@
+
 const express = require("express");
 
 const app = express();
@@ -7,26 +8,89 @@ app.get("/", (req, res) => {
   res.json({
     status: "online",
     project: "YAROB TRADE",
-    message: "YAROB AI server is running"
+    manager: "YAROB AI MANAGER",
+    version: "2.0"
   });
 });
 
-app.post("/chat", async (req, res) => {
-  const message = req.body.message;
+function yarobManager(message) {
+  const text = message.toLowerCase().trim();
 
-  if (!message) {
-    return res.status(400).json({
-      error: "Please enter a message"
-    });
+  // الترحيب
+  if (/مرحبا|السلام|اهلا|هلا|hello|hi/.test(text)) {
+    return "أهلاً بك في YAROB TRADE. أنا مديرك التجاري المساعد. كيف أستطيع مساعدتك اليوم؟";
   }
 
-  res.json({
-    reply: "تم استلام رسالتك بنجاح. سيتم ربط الذكاء الاصطناعي الحقيقي لاحقاً."
-  });
+  // البحث عن المنتجات
+  if (/منتج|منتجات|ابحث|البحث|product/.test(text)) {
+    return "سأساعدك في اكتشاف المنتجات المناسبة للبيع على eBay. أخبرني عن رأس المال المتاح، وسعر البيع الذي تستهدفه، وسنبدأ بتقييم أفكار المنتجات. ملاحظة: لا أملك حالياً اتصالاً مباشراً ببيانات السوق.";
+  }
+
+  // المنافسين
+  if (/منافس|منافسين|المنافسة/.test(text)) {
+    return "تحليل المنافسين يبدأ بدراسة أسعارهم، وعدد المنتجات المباعة، وتقييمات العملاء، ونقاط القوة والضعف. أرسل لي معلومات المنافسين وسأساعدك في تحليلها.";
+  }
+
+  // حساب الأرباح
+  if (/ربح|ارباح|أرباح|احسب|حساب|تكلفة/.test(text)) {
+    return "أستطيع مساعدتك في حساب الأرباح. أرسل سعر البيع، وتكلفة شراء المنتج، والشحن، ورسوم المنصة، وأي مصاريف أخرى. سأحسب لك صافي الربح وهامش الربح.";
+  }
+
+  // البراند
+  if (/براند|علامة تجارية|علامتي|مصنع|مورد/.test(text)) {
+    return "تم تفعيل مساعد بناء البراند. سنبدأ بدراسة احتياجات العملاء، واختيار فكرة المنتج، وتحليل المنافسة، ثم مقارنة الموردين وتكاليف التصنيع. لن نتواصل مع أي مورد دون موافقتك.";
+  }
+
+  // العملاء
+  if (/عميل|عملاء|زبائن|شكوى|مراجعات/.test(text)) {
+    return "لنبدأ بفهم العملاء: ما المشكلة التي يواجهونها؟ ما الذي لا يعجبهم في المنتجات الحالية؟ وما التحسين الذي يمكن أن نقدمه؟ أرسل لي المعلومات وسأحللها معك.";
+  }
+
+  // المهام
+  if (/مهمة|مهام|خطة|جدول|اليوم/.test(text)) {
+    return "مركز القيادة جاهز لمساعدتك في تنظيم العمل. أخبرني بهدفك التجاري، وسأقسمه إلى خطوات عملية مرتبة حسب الأولوية.";
+  }
+
+  // eBay
+  if (/ebay|ايباي|إيباي/.test(text)) {
+    return "سأساعدك في العمل على eBay، من تجهيز حساب البائع واختيار المنتجات إلى التسعير وإدارة الطلبات وتحليل الأرباح.";
+  }
+
+  // المساعدة العامة
+  if (/مساعدة|ساعدني|ماذا تفعل|شو بتعمل/.test(text)) {
+    return "أنا مدير YAROB TRADE التجريبي. أساعدك في المنتجات، والمنافسين، والأرباح، والبراند، والعملاء، والموردين، وتنظيم المهام. اختر موضوعاً وابدأ بسؤالي.";
+  }
+
+  return "أنا معك. أخبرني أكثر عن طلبك التجاري، وسأحاول مساعدتك خطوة بخطوة. يمكنك سؤالي عن المنتجات أو الأرباح أو المنافسين أو بناء البراند.";
+}
+
+app.post("/chat", async (req, res) => {
+  try {
+    const message = req.body.message;
+
+    if (!message || typeof message !== "string") {
+      return res.status(400).json({
+        error: "Please enter a valid message"
+      });
+    }
+
+    const reply = yarobManager(message);
+
+    res.json({
+      status: "success",
+      project: "YAROB TRADE",
+      reply: reply
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      error: "Something went wrong"
+    });
+  }
 });
 
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log("YAROB TRADE server running on port " + PORT);
+  console.log("YAROB TRADE AI MANAGER running on port " + PORT);
 });
